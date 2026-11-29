@@ -92,7 +92,7 @@
 
     <div class="charts">
       <div class="card"><h3>Chart title</h3><div class="cap">Quantity (unit) vs distance</div>
-        <canvas id="c1"></canvas><div class="legend" id="lg1"></div><div class="tooltip" id="tt1"></div></div>
+        <canvas id="c1"></canvas><div class="legend" id="lg1"></div></div>
       <div class="card"><h3>Second chart</h3><div class="cap">Caption</div>
         <canvas id="c2"></canvas><div class="legend" id="lg2"></div></div>
     </div>
@@ -149,9 +149,10 @@ document.addEventListener('DOMContentLoaded', function () {
   // Minimal line chart using the kit's colours — copy and adapt
   function lineChart(cv, lg, limit) {
     const c = bk.colors(), { ctx, W, H } = bk.setupCanvas(cv);
+    if (!data.length) return;
     const m = { l: 44, r: 12, t: 10, b: 34 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const x0 = data[0].x, x1 = data[data.length - 1].x, y1 = Math.max(...data.map(r => Math.max(r.a, r.b)), limit || 0) * 1.1;
-    const X = x => m.l + (x - x0) / (x1 - x0) * pw, Y = y => m.t + ph - y / y1 * ph;
+    const x0 = data[0].x, x1 = data[data.length - 1].x, y1 = Math.max(...data.map(r => Math.max(r.a, r.b)), limit || 0) * 1.1 || 1;
+    const X = x => m.l + (x - x0) / (x1 - x0 || 1) * pw, Y = y => m.t + ph - y / y1 * ph;
     ctx.font = c.font; ctx.fillStyle = c.helper; ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (const t of bk.niceTicks(0, y1)) { const y = Math.round(Y(t)) + .5; ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke(); ctx.fillText(t, m.l - 6, y); }

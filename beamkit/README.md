@@ -7,6 +7,7 @@ Design framework for my automotive-lighting web tools, built on IBM Carbon. It i
 - **`template.html`**: a working starter tool page. Copy it and fill in the `TODO`s.
 - **`demo.html`**: a gallery of every component in both themes
 - **`tools/make-favicon.js`**: builds a matching favicon from any kit icon
+- **`tools/selftest.js`**: checks the maths helpers (`node tools/selftest.js`); run it before publishing a kit change
 - **`CLAUDE-snippet.md`**: paste into a repo's `CLAUDE.md` so Claude Code follows the kit
 
 ## 1. Where it lives

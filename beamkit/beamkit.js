@@ -108,7 +108,8 @@
     n = n || 5;
     var span = max - min || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
     var step = [1, 2, 2.5, 5, 10].map(function (m) { return m * mag; }).filter(function (s) { return s >= step0; })[0];
-    var out = []; for (var v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) out.push(+v.toFixed(10));
+    // cap at 50: on a near-flat range v += step can stop changing v
+    var out = []; for (var v = Math.ceil(min / step) * step; v <= max + step * 1e-6 && out.length < 50; v += step) out.push(+v.toFixed(10));
     return out;
   }
 
@@ -137,7 +138,9 @@
   }
   /** Copy text; flashes "Copied" on the button's <span> label if a button is given. */
   function copy(text, btn) {
-    var lbl = btn && (btn.querySelector('span') || btn), old = lbl && lbl.textContent;
+    var lbl = btn && (btn.querySelector('span') || btn);
+    if (lbl && !lbl.dataset.label) lbl.dataset.label = lbl.textContent; // keep the real label across fast re-clicks
+    var old = lbl && lbl.dataset.label;
     return navigator.clipboard.writeText(text).then(function () { if (lbl) lbl.textContent = 'Copied'; },
       function () { if (lbl) lbl.textContent = 'Copy blocked'; })
       .then(function () { if (lbl) setTimeout(function () { lbl.textContent = old; }, 1600); });
@@ -152,7 +155,10 @@
     n = n || 3;
     if (!isFinite(x)) return '—';
     var a = Math.abs(x);
-    return a >= 1000 ? x.toFixed(0) : a >= 1 ? x.toPrecision(Math.max(n, 3)) : a === 0 ? '0' : x.toPrecision(n);
+    if (a === 0) return '0';
+    if (a < 1) return x.toPrecision(n);
+    var s = x.toPrecision(Math.max(n, 3)); // check after rounding: 999.7 → "1.00e+3"
+    return Math.abs(+s) >= 1000 ? x.toFixed(0) : s;
   }
   /** Debounce. */
   function debounce(fn, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms || 150); }; }
